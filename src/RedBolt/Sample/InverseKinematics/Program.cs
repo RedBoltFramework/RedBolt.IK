@@ -24,7 +24,7 @@ internal static class InverseKinematicsProgram
 {
     private static int Main()
     {
-        try { return new InverseKinematicsApplication().Run(); }
+        try { using var application = new InverseKinematicsApplication(); return application.Run(); }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
 }
