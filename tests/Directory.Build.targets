@@ -1,5 +1,4 @@
 <!-- Copyright (c) 2026 RedBolt and contributors. -->
 <Project>
   <Import Project="$(MSBuildThisFileDirectory)../../RedBolt/tests/Support/Tests.targets" />
-  <Import Project="$(RedBoltIKRoot)/src/RedBolt.IK.TestIntegration.targets" />
 </Project>
