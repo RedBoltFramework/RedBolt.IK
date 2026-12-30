@@ -6,20 +6,20 @@ namespace RedBolt.Sample.Web;
 
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.JavaScript;
-using System.Text;
 
 using RedBolt.Bindings.Diligent;
 using RedBolt.Bindings.Lz4;
 using RedBolt.Bindings.Sdl;
 using RedBolt.Engine;
 
-internal static class WebProgram
+internal static unsafe class WebProgram
 {
     private static void Main()
     {
         var lz4Version = Lz4.Lz4VersionNumber();
-        var sdlRevision = Encoding.UTF8.GetString(Sdl.SdlGetRevision());
+        var sdlRevision = Marshal.PtrToStringUTF8((nint)Sdl.SdlGetRevision());
         var diligentFactory = Diligent.LoadAndGetEngineFactoryOpenGL();
         var resourcesReady = ResourcesExist();
         // The browser frame loop continues after Run returns, so the page owns this application.
