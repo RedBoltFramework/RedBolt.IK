@@ -1,0 +1,15 @@
+<!-- Copyright (c) 2026 RedBolt and contributors. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RedBolt.IK.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(RedBoltIKRoot)/src/RedBolt/IK/RedBolt.IK.csproj" />
+    <ProjectReference Include="$(RedBoltIKRoot)/src/RedBolt/IK.Tools/RedBolt.IK.Tools.csproj" />
+    <ProjectReference Include="$(RedBoltIKRoot)/src/RedBolt/IK.Editor/RedBolt.IK.Editor.csproj" />
+  </ItemGroup>
+</Project>
