@@ -43,9 +43,9 @@ internal static class WebProgram
         }
 
         var success = exitCode == 0 && lz4Version > 0 && !string.IsNullOrEmpty(sdlRevision)
-            && !diligentFactory.IsNull && resourcesReady;
+            && diligentFactory?.IsNull == false && resourcesReady;
         var message = exitCode == 0
-            ? $"RedBolt WebAssembly engine initialized: LZ4 {lz4Version}, SDL {sdlRevision}, Diligent OpenGL factory {(!diligentFactory.IsNull ? "ready" : "missing")}, resources {(resourcesReady ? "ready" : "missing")}"
+            ? $"RedBolt WebAssembly engine initialized: LZ4 {lz4Version}, SDL {sdlRevision}, Diligent OpenGL factory {(diligentFactory?.IsNull == false ? "ready" : "missing")}, resources {(resourcesReady ? "ready" : "missing")}"
             : $"RedBolt WebAssembly engine failed: {application.ErrorMessage}";
 
         Console.WriteLine(message);
