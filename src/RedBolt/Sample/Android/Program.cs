@@ -24,7 +24,7 @@ public sealed class SamplePickerActivity : Activity
         var requestedSample = Intent?.GetStringExtra(SampleActivity.SampleExtra);
         if (requestedSample is not null)
         {
-            Launch(requestedSample);
+            Launch(requestedSample, Intent?.GetStringExtra(SampleActivity.BackendExtra));
             return;
         }
 
@@ -44,10 +44,11 @@ public sealed class SamplePickerActivity : Activity
             Finish();
     }
 
-    private void Launch(string sampleId)
+    private void Launch(string sampleId, string? backend = null)
     {
         var intent = new Intent(this, typeof(SampleActivity));
         intent.PutExtra(SampleActivity.SampleExtra, sampleId);
+        intent.PutExtra(SampleActivity.BackendExtra, backend);
         StartActivity(intent);
     }
 }
@@ -59,6 +60,7 @@ public sealed class SampleActivity : Org.Libsdl.App.SDLActivity
 {
     internal const string SampleExtra = "sample";
     internal const string ScreenshotExtra = "screenshot";
+    internal const string BackendExtra = "backend";
 
     protected override void RunMain()
     {
@@ -72,7 +74,8 @@ public sealed class SampleActivity : Org.Libsdl.App.SDLActivity
         using var application = sample.CreateApplication();
         try
         {
-            var exitCode = application.Run([]);
+            string[] args = Intent?.GetStringExtra(BackendExtra) == "vulkan" ? ["--vulkan"] : [];
+            var exitCode = application.Run(args);
             global::Android.Util.Log.Info("RedBolt", $"Sample {sample.Id} exited with code {exitCode}");
         }
         catch (Exception exception)
