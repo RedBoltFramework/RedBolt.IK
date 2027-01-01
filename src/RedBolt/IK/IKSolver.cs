@@ -13,7 +13,7 @@ using RedBolt.Math;
 using RedBolt.Scene;
 
 [Reflected(ObjectCategory.Category_IK, InheritAttributes = false)]
-public partial class IKSolver : LogicComponent
+public partial class IKSolver : LogicComponent, IInverseKinematicsSolver
 {
 
     public IKSolver()
