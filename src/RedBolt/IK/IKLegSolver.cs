@@ -170,9 +170,15 @@ public partial class IKLegSolver : IKSolverComponent
         _local.ToeRotation = inverseLocalFrameOfReference.Rotation * toeBone.LocalOriginalRotation;
     }
 
-    protected override void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep)
+    protected override void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep)
     {
         EnsureInitialized();
+
+        var solverWeight = MathDefs.Clamp(settings.Weight * settings.WeightLeg, 0.0f, 1.0f);
+        var positionWeight = _positionWeight * solverWeight;
+        var rotationWeight = _rotationWeight * solverWeight;
+        if (positionWeight < MathDefs.LargeEpsilon && rotationWeight < MathDefs.LargeEpsilon)
+            return;
 
         // Store original rotation
         var thighBone = _legChain.GetBeginNode();
@@ -198,17 +204,17 @@ public partial class IKLegSolver : IKSolverComponent
         RotateFoot(toeToHeel, footRotation);
 
         // Interpolate rotation to apply solver weight
-        thighBone.Rotation = thighBoneRotation.Slerp(thighBone.Rotation, _positionWeight);
-        calfBone.Rotation = calfBoneRotation.Slerp(calfBone.Rotation, _positionWeight);
-        heelBone.Rotation = heelBoneRotation.Slerp(heelBone.Rotation, _positionWeight);
-        toeBone.Rotation = toeBoneRotation.Slerp(toeBone.Rotation, _positionWeight);
+        thighBone.Rotation = thighBoneRotation.Slerp(thighBone.Rotation, positionWeight);
+        calfBone.Rotation = calfBoneRotation.Slerp(calfBone.Rotation, positionWeight);
+        heelBone.Rotation = heelBoneRotation.Slerp(heelBone.Rotation, positionWeight);
+        toeBone.Rotation = toeBoneRotation.Slerp(toeBone.Rotation, positionWeight);
 
         // Apply target rotation if needed
-        if (_rotationWeight > 0.0f)
+        if (rotationWeight > 0.0f)
         {
             _target!.TryGetTarget(out var target);
             var targetRotation = target!.WorldRotation * toeBone.LocalOriginalRotation;
-            toeBone.Rotation = toeBone.Rotation.Slerp(targetRotation, _rotationWeight);
+            toeBone.Rotation = toeBone.Rotation.Slerp(targetRotation, rotationWeight);
         }
     }
 

@@ -40,7 +40,7 @@ public abstract partial class IKSolverComponent : Component
         UpdateChainLengths(localFrameOfReference.Inverse());
     }
 
-    public void Solve(IKSettings settings, float timeStep)
+    public void Solve(IKSolverSettings settings, float timeStep)
     {
         for (var i = 0; i < _solverNodes.Count; ++i)
         {
@@ -89,7 +89,7 @@ public abstract partial class IKSolverComponent : Component
     /// <summary>Implement IKSolverComponent.</summary>
     protected abstract bool InitializeNodes(IKNodeCache nodeCache);
     protected abstract void UpdateChainLengths(Transform inverseLocalFrameOfReference);
-    protected abstract void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep);
+    protected abstract void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep);
 
     protected virtual void UpdateWorldOriginInternal(Vector3f delta)
     {

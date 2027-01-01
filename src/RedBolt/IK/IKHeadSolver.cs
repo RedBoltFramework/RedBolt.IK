@@ -158,21 +158,25 @@ public partial class IKHeadSolver : IKSolverComponent
         _headChain.SetLocalEyeTransform(_eyeOffset, _eyeDirection);
     }
 
-    protected override void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep)
+    protected override void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep)
     {
         EnsureInitialized();
 
+        var solverWeight = MathDefs.Clamp(settings.Weight * settings.WeightHead, 0.0f, 1.0f);
+        if (solverWeight < MathDefs.LargeEpsilon)
+            return;
+
         if (_target is not null && _target.TryGetTarget(out _) && _positionWeight > 0.0f)
-            SolvePosition();
+            SolvePosition(_positionWeight * solverWeight);
 
         if (_target is not null && _target.TryGetTarget(out _) && _rotationWeight > 0.0f)
-            SolveRotation();
+            SolveRotation(_rotationWeight * solverWeight);
 
         if (_target is not null && _target.TryGetTarget(out _) && _directionWeight > 0.0f)
-            SolveDirection();
+            SolveDirection(_directionWeight * solverWeight);
 
         if (_lookAtTarget is not null && _lookAtTarget.TryGetTarget(out _) && _lookAtWeight > 0.0f)
-            SolveLookAt(frameOfReference, settings);
+            SolveLookAt(frameOfReference, settings, _lookAtWeight * solverWeight);
     }
 
     private void EnsureInitialized()
@@ -184,7 +188,7 @@ public partial class IKHeadSolver : IKSolverComponent
         _neckWeight = MathDefs.Clamp(_neckWeight, 0.0f, 1.0f);
     }
 
-    private void SolvePosition()
+    private void SolvePosition(float weight)
     {
         var neckBone = _neckSegment.BeginNode!;
         var headBone = _neckSegment.EndNode!;
@@ -192,7 +196,7 @@ public partial class IKHeadSolver : IKSolverComponent
         _target!.TryGetTarget(out var target);
         var targetPosition = target!.WorldPosition;
         var rotation = new Quaternion(headBone.Position - neckBone.Position, targetPosition - neckBone.Position);
-        var scaledRotation = Quaternion.IDENTITY.Slerp(rotation, _positionWeight);
+        var scaledRotation = Quaternion.IDENTITY.Slerp(rotation, weight);
 
         neckBone.RotateAround(neckBone.Position, scaledRotation);
         headBone.RotateAround(neckBone.Position, scaledRotation);
@@ -201,33 +205,33 @@ public partial class IKHeadSolver : IKSolverComponent
         headBone.MarkRotationDirty();
     }
 
-    private void SolveRotation()
+    private void SolveRotation(float weight)
     {
         var headBone = _neckSegment.EndNode!;
 
         _target!.TryGetTarget(out var target);
         var targetRotation = target!.WorldRotation * headBone.LocalOriginalRotation;
 
-        headBone.Rotation = headBone.Rotation.Slerp(targetRotation, _rotationWeight);
+        headBone.Rotation = headBone.Rotation.Slerp(targetRotation, weight);
 
         headBone.MarkRotationDirty();
     }
 
-    private void SolveDirection()
+    private void SolveDirection(float weight)
     {
         var headBone = _neckSegment.EndNode!;
 
         _target!.TryGetTarget(out var target);
         var direction = target!.WorldDirection;
         var rotation = _headChain.SolveLookTo(direction);
-        var scaledRotation = Quaternion.IDENTITY.Slerp(rotation, _directionWeight);
+        var scaledRotation = Quaternion.IDENTITY.Slerp(rotation, weight);
 
         headBone.Rotation = scaledRotation * headBone.Rotation;
 
         headBone.MarkRotationDirty();
     }
 
-    private void SolveLookAt(Transform frameOfReference, IKSettings settings)
+    private void SolveLookAt(Transform frameOfReference, IKSolverSettings settings, float weight)
     {
         // Store original rotation
         var neckBone = _neckSegment.BeginNode!;
@@ -246,20 +250,20 @@ public partial class IKHeadSolver : IKSolverComponent
         _lookAtTarget!.TryGetTarget(out var lookAtTargetNode);
         var lookAtTarget = lookAtTargetNode!.WorldPosition;
 
-        var neckRotation = _neckChain.SolveLookAt(lookAtTarget, settings);
+        var neckRotation = _neckChain.SolveLookAt(lookAtTarget, settings.Base);
         var neckRotationWeighted = Quaternion.IDENTITY.Slerp(neckRotation, _neckWeight);
         neckBone.Rotation = neckRotationWeighted * neckBone.Rotation;
         headBone.RotateAround(neckBone.Position, neckRotationWeighted);
 
-        var headRotation = _headChain.SolveLookAt(lookAtTarget, settings);
+        var headRotation = _headChain.SolveLookAt(lookAtTarget, settings.Base);
         headBone.Rotation = headRotation * headBone.Rotation;
 
         neckBone.MarkRotationDirty();
         headBone.MarkRotationDirty();
 
         // Interpolate rotation to apply solver weight
-        neckBone.Rotation = neckBoneRotation.Slerp(neckBone.Rotation, _lookAtWeight);
-        headBone.Rotation = headBoneRotation.Slerp(headBone.Rotation, _lookAtWeight);
+        neckBone.Rotation = neckBoneRotation.Slerp(neckBone.Rotation, weight);
+        headBone.Rotation = headBoneRotation.Slerp(headBone.Rotation, weight);
     }
 
     private Ray GetEyeRay()

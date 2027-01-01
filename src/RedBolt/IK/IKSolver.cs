@@ -63,6 +63,7 @@ public partial class IKSolver : LogicComponent
         else
             SetOriginalTransforms();
 
+        ValidateSettings();
         for (var i = 0; i < _solvers.Count; ++i)
         {
             if (_solvers[i].TryGetTarget(out var solver))
@@ -124,8 +125,71 @@ public partial class IKSolver : LogicComponent
     [Serialized("Continuous Rotation", DefaultSource = nameof(GetContinuousRotationDefault))]
     public bool ContinuousRotation
     {
-        get => _settings.ContinuousRotations;
-        set => _settings.ContinuousRotations = value;
+        get => _settings.Base.ContinuousRotations;
+        set => _settings.Base.ContinuousRotations = value;
+    }
+
+    [Serialized("Weight")]
+    public float Weight
+    {
+        get => _settings.Weight;
+        set => _settings.Weight = value;
+    }
+
+    [Serialized("Weight: Arm")]
+    public float WeightArm
+    {
+        get => _settings.WeightArm;
+        set => _settings.WeightArm = value;
+    }
+
+    [Serialized("Weight: Leg")]
+    public float WeightLeg
+    {
+        get => _settings.WeightLeg;
+        set => _settings.WeightLeg = value;
+    }
+
+    [Serialized("Weight: Limb")]
+    public float WeightLimb
+    {
+        get => _settings.WeightLimb;
+        set => _settings.WeightLimb = value;
+    }
+
+    [Serialized("Weight: Spine")]
+    public float WeightSpine
+    {
+        get => _settings.WeightSpine;
+        set => _settings.WeightSpine = value;
+    }
+
+    [Serialized("Weight: Head")]
+    public float WeightHead
+    {
+        get => _settings.WeightHead;
+        set => _settings.WeightHead = value;
+    }
+
+    [Serialized("Weight: Chain")]
+    public float WeightChain
+    {
+        get => _settings.WeightChain;
+        set => _settings.WeightChain = value;
+    }
+
+    [Serialized("Weight: Identity")]
+    public float WeightIdentity
+    {
+        get => _settings.WeightIdentity;
+        set => _settings.WeightIdentity = value;
+    }
+
+    [Serialized("Weight: Rotate To")]
+    public float WeightRotateTo
+    {
+        get => _settings.WeightRotateTo;
+        set => _settings.WeightRotateTo = value;
     }
 
     /// <summary>Find bone data by Node.</summary>
@@ -237,9 +301,22 @@ public partial class IKSolver : LogicComponent
         }
     }
 
+    private void ValidateSettings()
+    {
+        _settings.Weight = MathDefs.Clamp(_settings.Weight, 0.0f, 1.0f);
+        _settings.WeightArm = MathDefs.Clamp(_settings.WeightArm, 0.0f, 1.0f);
+        _settings.WeightLeg = MathDefs.Clamp(_settings.WeightLeg, 0.0f, 1.0f);
+        _settings.WeightLimb = MathDefs.Clamp(_settings.WeightLimb, 0.0f, 1.0f);
+        _settings.WeightSpine = MathDefs.Clamp(_settings.WeightSpine, 0.0f, 1.0f);
+        _settings.WeightHead = MathDefs.Clamp(_settings.WeightHead, 0.0f, 1.0f);
+        _settings.WeightChain = MathDefs.Clamp(_settings.WeightChain, 0.0f, 1.0f);
+        _settings.WeightIdentity = MathDefs.Clamp(_settings.WeightIdentity, 0.0f, 1.0f);
+        _settings.WeightRotateTo = MathDefs.Clamp(_settings.WeightRotateTo, 0.0f, 1.0f);
+    }
+
     private bool _solveWhenPaused;
     private bool _solveFromOriginal = true;
-    private IKSettings _settings = new();
+    private IKSolverSettings _settings = new();
 
     private bool _solversDirty;
 

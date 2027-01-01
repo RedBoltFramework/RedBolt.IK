@@ -278,6 +278,29 @@ public sealed class IKSolverTests
         Assert.True(bone.WorldRotation.ApproximatelyEquivalent(target.WorldRotation, 0.001f));
     }
 
+    [Theory]
+    [InlineData(0.0f, 0.0f)]
+    [InlineData(0.5f, 0.5f)]
+    [InlineData(2.0f, 1.0f)]
+    public void Global_weight_scales_solvers_and_is_clamped(float weight, float expected)
+    {
+        using var scene = new Scene();
+        var rig = scene.CreateChild("Rig");
+        var host = rig.CreateComponent<IKSolver>();
+        var bone = rig.CreateChild("Bone");
+        var target = rig.CreateChild("Target");
+        target.SetPosition(new Vector3f(2.0f, 0.0f, 0.0f));
+        var identity = rig.CreateComponent<IKIdentitySolver>();
+        identity.BoneName = "Bone";
+        identity.TargetName = "Target";
+        host.Weight = weight;
+
+        host.Solve(1.0f / 60.0f);
+
+        Assert.Equal(2.0f * expected, bone.WorldPosition.X, 0.001f);
+        Assert.Equal(expected == 1.0f ? 1.0f : weight, host.Weight);
+    }
+
     [Fact]
     public void Missing_solver_nodes_fail_without_partial_cache_or_events()
     {

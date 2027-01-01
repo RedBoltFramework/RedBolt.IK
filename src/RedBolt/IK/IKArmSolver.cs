@@ -112,9 +112,15 @@ public partial class IKArmSolver : IKSolverComponent
         _local.ArmRotation = inverseLocalFrameOfReference * _chain.GetBeginNode().LocalOriginalRotation;
     }
 
-    protected override void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep)
+    protected override void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep)
     {
         EnsureInitialized();
+
+        var solverWeight = MathDefs.Clamp(settings.Weight * settings.WeightArm, 0.0f, 1.0f);
+        var positionWeight = _positionWeight * solverWeight;
+        var rotationWeight = _rotationWeight * solverWeight;
+        if (positionWeight < MathDefs.LargeEpsilon && rotationWeight < MathDefs.LargeEpsilon)
+            return;
 
         // Store original rotation
         var armBone = _chain.GetBeginNode();
@@ -135,15 +141,15 @@ public partial class IKArmSolver : IKSolverComponent
         _chain.Solve(handTargetPosition, originalDirection, currentDirection, _minElbowAngle, _maxElbowAngle);
 
         // Interpolate rotation to apply solver weight
-        armBone.Rotation = armBoneRotation.Slerp(armBone.Rotation, _positionWeight);
-        forearmBone.Rotation = forearmBoneRotation.Slerp(forearmBone.Rotation, _positionWeight);
-        handBone.Rotation = handBoneRotation.Slerp(handBone.Rotation, _positionWeight);
+        armBone.Rotation = armBoneRotation.Slerp(armBone.Rotation, positionWeight);
+        forearmBone.Rotation = forearmBoneRotation.Slerp(forearmBone.Rotation, positionWeight);
+        handBone.Rotation = handBoneRotation.Slerp(handBone.Rotation, positionWeight);
 
         // Apply target rotation if needed
-        if (_rotationWeight > 0.0f)
+        if (rotationWeight > 0.0f)
         {
             var targetRotation = target.WorldRotation * handBone.LocalOriginalRotation;
-            handBone.Rotation = handBone.Rotation.Slerp(targetRotation, _rotationWeight);
+            handBone.Rotation = handBone.Rotation.Slerp(targetRotation, rotationWeight);
         }
     }
 

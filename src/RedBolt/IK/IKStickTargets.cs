@@ -90,7 +90,7 @@ public partial class IKStickTargets : IKSolverComponent
     {
     }
 
-    protected override void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep)
+    protected override void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep)
     {
         CollectDesiredWorldTransforms();
         ApplyWorldMovement(timeStep);

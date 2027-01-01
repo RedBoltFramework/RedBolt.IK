@@ -84,6 +84,7 @@ public partial class IKChainSolver : IKSolverComponent
         }
 
         _chain = chain;
+        _localPositions = new Vector3f[chain.GetSegments().Count];
         return true;
     }
 
@@ -92,10 +93,33 @@ public partial class IKChainSolver : IKSolverComponent
         _chain.UpdateLengths();
     }
 
-    protected override void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep)
+    protected override void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep)
     {
+        var weight = MathDefs.Clamp(settings.Weight * settings.WeightChain, 0.0f, 1.0f);
+        if (weight < MathDefs.LargeEpsilon)
+            return;
+
         _target!.TryGetTarget(out var target);
-        _chain.Solve(target!.WorldPosition, settings);
+        _chain.Solve(target!.WorldPosition, settings.Base);
+
+        if (weight != 1.0f)
+        {
+            var segments = _chain.GetSegments();
+            for (var i = 0; i < segments.Count; ++i)
+            {
+                var beginNode = segments[i].BeginNode!;
+                _localPositions[i] = beginNode.Rotation.Inverse * (segments[i].EndNode!.Position - beginNode.Position);
+            }
+
+            foreach (var boneNode in _chain.GetNodes())
+                boneNode.Rotation = boneNode.PreviousRotation.Slerp(boneNode.Rotation, weight);
+
+            for (var i = 0; i < segments.Count; ++i)
+            {
+                var beginNode = segments[i].BeginNode!;
+                segments[i].EndNode!.Position = beginNode.Position + beginNode.Rotation * _localPositions[i];
+            }
+        }
     }
 
     [Serialized("Bone Names", Setter = nameof(SetBoneNames))]
@@ -103,5 +127,6 @@ public partial class IKChainSolver : IKSolverComponent
     private string _targetName = string.Empty;
 
     private IKFabrikChain _chain = new();
+    private Vector3f[] _localPositions = [];
     private WeakReference<Node>? _target;
 }

@@ -142,12 +142,20 @@ public partial class IKSpineSolver : IKSolverComponent
         _local.ZeroTwistRotation = inverseLocalFrameOfReference.Rotation * _twistRotationOffset;
     }
 
-    protected override void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep)
+    protected override void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep)
     {
         EnsureInitialized();
 
         var bones = _chain.GetNodes();
         if (bones.Count < 2)
+            return;
+
+        var solverWeight = MathDefs.Clamp(settings.Weight * settings.WeightSpine, 0.0f, 1.0f);
+        var positionWeight = _positionWeight * solverWeight;
+        var rotationWeight = _rotationWeight * solverWeight;
+        var twistWeight = _twistWeight * solverWeight;
+        if (positionWeight < MathDefs.LargeEpsilon && rotationWeight < MathDefs.LargeEpsilon
+            && twistWeight < MathDefs.LargeEpsilon)
             return;
 
         // Store original rotation
@@ -162,24 +170,24 @@ public partial class IKSpineSolver : IKSolverComponent
         SetOriginalTransforms(frameOfReference);
         var baseDirection = frameOfReference.Rotation * _local.BaseDirection;
         _target!.TryGetTarget(out var target);
-        _chain.Solve(target!.WorldPosition, baseDirection, _maxAngle, settings, _weightFunction);
+        _chain.Solve(target!.WorldPosition, baseDirection, _maxAngle, settings.Base, _weightFunction);
 
         // Interpolate rotation to apply solver weight
         for (var i = 0; i < bones.Count; ++i)
-            bones[i].Rotation = _originalBoneRotations[i].Slerp(bones[i].Rotation, _positionWeight);
+            bones[i].Rotation = _originalBoneRotations[i].Slerp(bones[i].Rotation, positionWeight);
 
         // Solve rotations for partial solver weight for twist target
         var twistAngle = _twistTarget is not null && _twistTarget.TryGetTarget(out var twistTarget)
             ? GetTwistAngle(frameOfReference, _chain.GetSegments()[^1], twistTarget)
             : 0.0f;
-        _chain.Twist(twistAngle * _twistWeight, settings);
+        _chain.Twist(twistAngle * twistWeight, settings.Base);
 
         // Apply target rotation if needed
-        if (_rotationWeight > 0.0f)
+        if (rotationWeight > 0.0f)
         {
             var lastBone = bones[^1];
             var targetRotation = target.WorldRotation * lastBone.LocalOriginalRotation;
-            lastBone.Rotation = lastBone.Rotation.Slerp(targetRotation, _rotationWeight);
+            lastBone.Rotation = lastBone.Rotation.Slerp(targetRotation, rotationWeight);
         }
     }
 

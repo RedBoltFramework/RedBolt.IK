@@ -163,9 +163,15 @@ public partial class IKLimbSolver : IKSolverComponent
             * (_chain.GetEndNode().LocalOriginalPosition - _chain.GetBeginNode().LocalOriginalPosition).Normalized;
     }
 
-    protected override void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep)
+    protected override void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep)
     {
         EnsureInitialized();
+
+        var solverWeight = MathDefs.Clamp(settings.Weight * settings.WeightLimb, 0.0f, 1.0f);
+        var positionWeight = _positionWeight * solverWeight;
+        var rotationWeight = _rotationWeight * solverWeight;
+        if (positionWeight < MathDefs.LargeEpsilon && rotationWeight < MathDefs.LargeEpsilon)
+            return;
 
         // Store original rotation
         var firstBone = _chain.GetBeginNode();
@@ -183,16 +189,16 @@ public partial class IKLimbSolver : IKSolverComponent
         _chain.Solve(_latestTargetPosition, originalDirection, currentDirection, _minAngle, _maxAngle);
 
         // Interpolate rotation to apply solver weight
-        firstBone.Rotation = firstBoneRotation.Slerp(firstBone.Rotation, _positionWeight);
-        secondBone.Rotation = secondBoneRotation.Slerp(secondBone.Rotation, _positionWeight);
-        thirdBone.Rotation = thirdBoneRotation.Slerp(thirdBone.Rotation, _positionWeight);
+        firstBone.Rotation = firstBoneRotation.Slerp(firstBone.Rotation, positionWeight);
+        secondBone.Rotation = secondBoneRotation.Slerp(secondBone.Rotation, positionWeight);
+        thirdBone.Rotation = thirdBoneRotation.Slerp(thirdBone.Rotation, positionWeight);
 
         // Apply target rotation if needed
-        if (_rotationWeight > 0.0f)
+        if (rotationWeight > 0.0f)
         {
             _target!.TryGetTarget(out var target);
             var targetRotation = target!.WorldRotation * thirdBone.LocalOriginalRotation;
-            thirdBone.Rotation = thirdBone.Rotation.Slerp(targetRotation, _rotationWeight);
+            thirdBone.Rotation = thirdBone.Rotation.Slerp(targetRotation, rotationWeight);
         }
     }
 

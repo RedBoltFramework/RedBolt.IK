@@ -104,9 +104,14 @@ public partial class IKRotateTo : IKSolverComponent
         _chain.UpdateLength();
     }
 
-    protected override void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep)
+    protected override void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep)
     {
         EnsureInitialized();
+
+        var solverWeight = MathDefs.Clamp(settings.Weight * settings.WeightRotateTo, 0.0f, 1.0f);
+        var weight = _weight * solverWeight;
+        if (weight < MathDefs.LargeEpsilon)
+            return;
 
         // Store original rotation
         var firstBone = _chain.BeginNode!;
@@ -128,8 +133,8 @@ public partial class IKRotateTo : IKSolverComponent
         secondBone.RotateAround(pos0, rotation);
 
         // Interpolate rotation to apply solver weight
-        firstBone.Rotation = firstBoneRotation.Slerp(firstBone.Rotation, _weight);
-        secondBone.Rotation = secondBoneRotation.Slerp(secondBone.Rotation, _weight);
+        firstBone.Rotation = firstBoneRotation.Slerp(firstBone.Rotation, weight);
+        secondBone.Rotation = secondBoneRotation.Slerp(secondBone.Rotation, weight);
     }
 
     private void EnsureInitialized()

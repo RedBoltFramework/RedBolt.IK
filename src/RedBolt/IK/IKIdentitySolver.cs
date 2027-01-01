@@ -90,13 +90,18 @@ public partial class IKIdentitySolver : IKSolverComponent
     {
     }
 
-    protected override void SolveInternal(Transform frameOfReference, IKSettings settings, float timeStep)
+    protected override void SolveInternal(Transform frameOfReference, IKSolverSettings settings, float timeStep)
     {
         EnsureInitialized();
 
+        var weight = MathDefs.Clamp(settings.Weight * settings.WeightIdentity, 0.0f, 1.0f);
+        if (weight < MathDefs.LargeEpsilon)
+            return;
+
         _target!.TryGetTarget(out var target);
-        _boneNode!.Position = target!.WorldPosition;
-        _boneNode.Rotation = target.WorldRotation * _rotationOffset;
+        var originalPosition = _boneNode!.Position;
+        _boneNode.Position = originalPosition + (target!.WorldPosition - originalPosition) * weight;
+        _boneNode.Rotation = _boneNode.Rotation.Slerp(target.WorldRotation * _rotationOffset, weight);
 
         _boneNode.MarkPositionDirty();
         _boneNode.MarkRotationDirty();
