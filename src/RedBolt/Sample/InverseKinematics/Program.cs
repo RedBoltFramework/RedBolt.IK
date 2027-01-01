@@ -74,9 +74,9 @@ sealed class InverseKinematicsApplication : Application
         _sampleInput.AddMouseButton("Drag", MouseButton.Left, ControllerButton.A, "DRAG");
         Context.RegisterSubsystem(new DearImGui((ImGuiConfigFlags)Engine.Parameters.DearImGuiFlags));
         SubscribeToEvent<DearImGuiEvents.EndRenderingDearImGuiEvent>(
-            (ref DearImGuiEvents.EndRenderingDearImGuiEvent _) => DrawInstructions());
+            DrawInstructions);
         SubscribeToEvent<IKEvents.IKPostSolveEvent>(
-            (ref IKEvents.IKPostSolveEvent _) => OnIKPostSolve());
+            OnIKPostSolve);
 
         CreateScene();
         Renderer.SetViewport(0, new Viewport(_scene!, _cameraNode!.GetComponent<Camera>()!));
