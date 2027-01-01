@@ -47,7 +47,7 @@ public partial class IKSolver : LogicComponent
             _solversDirty = false;
             _solvers.Clear();
             var solvers = Node.FindComponents<IKSolverComponent>(
-                ComponentSearchFlag.SelfOrChildrenRecursive | ComponentSearchFlag.Derived);
+                ComponentSearchFlag.SelfOrChildrenRecursiveDerived);
             for (var i = 0; i < solvers.Count; ++i)
                 _solvers.Add(new WeakReference<IKSolverComponent>(solvers[i]));
             RebuildSolvers();
