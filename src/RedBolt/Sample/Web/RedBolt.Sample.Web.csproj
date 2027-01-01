@@ -40,6 +40,7 @@ For a copy, see <https://opensource.org/licenses/MIT> or the accompanying LICENS
     <WasmOptConfigurationFlags Include="--enable-threads" />
     <NativeFileReference Include="$(RedBoltSdkDir)/lib/*.a" />
     <ProjectReference Include="$(RedBoltRoot)/src/RedBolt/Core/RedBolt.Core.csproj" />
+    <ProjectReference Include="$(RedBoltRoot)/src/RedBolt/Common/RedBolt.Common.csproj" />
     <ProjectReference Include="$(RedBoltRoot)/src/RedBolt/Native/**/*.csproj" Exclude="$(RedBoltRoot)/src/RedBolt/Native/RedBolt.Native.csproj;$(RedBoltRoot)/src/RedBolt/Native/TinyGltf/RedBolt.Bindings.TinyGltf.csproj" />
     <!-- The core host has these files as default content, so each one is removed first. -->
     <Content Remove="$(RedBoltRoot)/src/RedBolt/Sample/Web/wwwroot/main.js;$(RedBoltRoot)/src/RedBolt/Sample/Web/wwwroot/error-log.js;$(RedBoltWebExtensionScript)" />
