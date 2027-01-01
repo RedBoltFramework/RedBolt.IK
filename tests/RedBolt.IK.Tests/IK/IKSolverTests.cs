@@ -20,6 +20,16 @@ public sealed class IKSolverTests
     }
 
     [Fact]
+    public void Solve_after_removal_does_nothing()
+    {
+        using var node = new Node();
+        var solver = node.CreateComponent<IKSolver>();
+        node.RemoveComponent(solver);
+
+        solver.Solve(0.1f);
+    }
+
+    [Fact]
     public void Constructors_preserve_cpp_defaults()
     {
         var solver = new IKSolver();

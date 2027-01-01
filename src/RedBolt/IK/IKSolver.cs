@@ -39,6 +39,9 @@ public partial class IKSolver : LogicComponent, IInverseKinematicsSolver
     /// <summary>Solve the IK forcibly.</summary>
     public void Solve(float timeStep)
     {
+        if (TryGetNode() is null)
+            return;
+
         if (IsChainTreeExpired())
             _solversDirty = true;
 
