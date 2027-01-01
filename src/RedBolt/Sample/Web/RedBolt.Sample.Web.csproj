@@ -6,10 +6,22 @@ For a copy, see <https://opensource.org/licenses/MIT> or the accompanying LICENS
 
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
   <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifiers>browser-wasm</RuntimeIdentifiers>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <StartupObject>RedBolt.Sample.Web.WebProgram</StartupObject>
+    <CompressionEnabled>false</CompressionEnabled>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <!-- Emscripten linker flags: full ES3, dynamic calls, the IDBFS filesystem, and the FS and
+         run-dependency helpers of the engine's virtual filesystem. -->
+    <EmccExtraLDFlags>-sFULL_ES3 -sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$dynCall -lidbfs.js -sEXPORTED_RUNTIME_METHODS+=FS -sEXPORTED_RUNTIME_METHODS+=addRunDependency -sEXPORTED_RUNTIME_METHODS+=removeRunDependency</EmccExtraLDFlags>
+    <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
     <!-- <redbolt-generated name="web-project-properties"> -->
     <AssemblyName>RedBolt.IK.Sample.Web</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <!-- </redbolt-generated name="web-project-properties"> -->
+    <PublishDir>$(RedBoltWebOutputDir)/</PublishDir>
+    <RedBoltWebExtensionScript Condition="'$(RedBoltWebExtensionScript)' == ''">$(RedBoltRoot)/src/RedBolt/Sample/Web/wwwroot/extension.js</RedBoltWebExtensionScript>
   </PropertyGroup>
   <ItemGroup>
     <!-- <redbolt-generated name="web-project-items"> -->
@@ -20,9 +32,22 @@ For a copy, see <https://opensource.org/licenses/MIT> or the accompanying LICENS
     <RedBoltWebResourcePackage Include="RedBolt.IK.SampleData" SourceDirectory="../../../../bin/SampleData.IK" />
     <!-- </redbolt-generated name="web-project-items"> -->
   </ItemGroup>
-  <!-- <redbolt-generated name="web-project-import"> -->
-  <Import Project="../../../../../RedBolt/eng/RedBolt.ModuleBuild/WebSample.targets" />
-  <!-- </redbolt-generated name="web-project-import"> -->
-  <!-- <redbolt-generated name="web-project-targets"> -->
-  <!-- </redbolt-generated name="web-project-targets"> -->
+  <ItemGroup>
+    <!-- Keep the host assembly from being trimmed, and link the wasm archives of the SDK.
+         The .NET wasm SDK adds each file name as a P/Invoke module. -->
+    <TrimmerRootAssembly Include="$(AssemblyName)" />
+    <!-- The SDK archives use atomics, and wasm-opt rejects them without this feature. -->
+    <WasmOptConfigurationFlags Include="--enable-threads" />
+    <NativeFileReference Include="$(RedBoltSdkDir)/lib/*.a" />
+    <ProjectReference Include="$(RedBoltRoot)/src/RedBolt/Core/RedBolt.Core.csproj" />
+    <ProjectReference Include="$(RedBoltRoot)/src/RedBolt/Native/**/*.csproj" Exclude="$(RedBoltRoot)/src/RedBolt/Native/RedBolt.Native.csproj;$(RedBoltRoot)/src/RedBolt/Native/TinyGltf/RedBolt.Bindings.TinyGltf.csproj" />
+    <!-- The core host has these files as default content, so each one is removed first. -->
+    <Content Remove="$(RedBoltRoot)/src/RedBolt/Sample/Web/wwwroot/main.js;$(RedBoltRoot)/src/RedBolt/Sample/Web/wwwroot/error-log.js;$(RedBoltWebExtensionScript)" />
+    <Content Include="$(RedBoltRoot)/src/RedBolt/Sample/Web/wwwroot/main.js" Link="wwwroot/main.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(RedBoltRoot)/src/RedBolt/Sample/Web/wwwroot/error-log.js" Link="wwwroot/error-log.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(RedBoltWebExtensionScript)" Link="wwwroot/extension.js" CopyToOutputDirectory="PreserveNewest" />
+    <RedBoltWebResourcePackage Include="RedBolt.CoreData" SourceDirectory="$(RedBoltRoot)/bin/CoreData" />
+    <RedBoltWebResourcePackage Include="RedBolt.SampleData" SourceDirectory="$(RedBoltRoot)/bin/SampleData" />
+  </ItemGroup>
+  <Import Project="$(RedBoltRoot)/eng/RedBolt.ModuleBuild/WebResources.targets" />
 </Project>

@@ -5,7 +5,19 @@ For a copy, see <https://opensource.org/licenses/MIT> or the accompanying LICENS
 -->
 
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- One build makes the APK of one ABI: "-r android-arm64" or "-r android-x64". The native libraries come from the SDK. -->
   <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- The .NET Android compression task caches one ABI per MSBuild process, and node reuse shares a process between the ABIs. -->
+    <AndroidEnableAssemblyCompression>false</AndroidEnableAssemblyCompression>
+    <AndroidStripNativeLibraries>true</AndroidStripNativeLibraries>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <!-- Xamarin.Android resolves AndroidManifest relative to the project even when given an absolute path. -->
+    <AndroidManifest>$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)', '$(RedBoltRoot)/src/RedBolt/Sample/Android/AndroidManifest.xml'))</AndroidManifest>
     <!-- <redbolt-generated name="android-project-properties"> -->
     <AssemblyName>RedBolt.IK.Sample.Android</AssemblyName>
     <ApplicationId>org.redbolt.ik.samples</ApplicationId>
@@ -21,9 +33,14 @@ For a copy, see <https://opensource.org/licenses/MIT> or the accompanying LICENS
     <AndroidAsset Include="../../../../bin/SampleData.IK/**/*" Link="SampleData/%(RecursiveDir)%(Filename)%(Extension)" />
     <!-- </redbolt-generated name="android-project-items"> -->
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(RedBoltRoot)/src/RedBolt/Core/RedBolt.Core.csproj" />
+    <!-- Engine data shipped as Android assets. -->
+    <AndroidAsset Include="$(RedBoltRoot)/bin/CoreData/**/*" Link="CoreData/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="$(RedBoltRoot)/bin/SampleData/**/*" Link="SampleData/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- The SDK describes its Android files. The host imports the props of its modules. -->
+  <Import Project="$(RedBoltSdkDir)/RedBolt.props" Condition="Exists('$(RedBoltSdkDir)/RedBolt.props')" />
   <!-- <redbolt-generated name="android-project-import"> -->
-  <Import Project="../../../../../RedBolt/eng/RedBolt.ModuleBuild/AndroidSample.targets" />
   <!-- </redbolt-generated name="android-project-import"> -->
-  <!-- <redbolt-generated name="android-project-targets"> -->
-  <!-- </redbolt-generated name="android-project-targets"> -->
 </Project>
