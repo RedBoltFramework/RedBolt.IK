@@ -6,7 +6,7 @@ using RedBolt.IK.Editor;
 using RedBolt.Plugins;
 
 [assembly: PluginModule("RedBolt.IK.Editor", typeof(IKEditorPlugin),
-    ReloadPolicy = PluginReloadPolicy.ProcessResident, AutoLoad = true)]
+    ReloadPolicy = PluginReloadPolicy.ProcessResident, AutoLoad = true, EditorOnly = true)]
 
 namespace RedBolt.IK.Editor;
 

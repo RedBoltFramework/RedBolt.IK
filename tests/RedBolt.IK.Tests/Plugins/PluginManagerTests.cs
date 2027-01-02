@@ -97,5 +97,24 @@ public sealed class PluginManagerTests
         }
     }
 
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("RedBolt.IK.Editor", true)]
+    public void Standalone_host_loads_an_Editor_companion_only_on_request(string plugins, bool requested)
+    {
+        using var engine = new Engine();
+        Assert.True(engine.Initialize(new EngineParameters
+        {
+            ApplicationName = "RedBolt.IK.Tests.Standalone",
+            ConfigName = string.Empty,
+            Headless = true,
+            Plugins = plugins,
+            PluginPaths = Path.GetDirectoryName(typeof(IKEditorPlugin).Assembly.Location)!,
+        }));
+
+        var manager = engine.Context.GetSubsystem<PluginManager>()!;
+        Assert.Equal(requested, manager.GetPlugin("RedBolt.IK.Editor", true) is not null);
+    }
+
     private readonly HeadlessEngineFixture _fixture;
 }
