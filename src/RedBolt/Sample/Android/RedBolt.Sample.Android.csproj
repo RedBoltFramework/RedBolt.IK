@@ -12,8 +12,6 @@ For a copy, see <https://opensource.org/licenses/MIT> or the accompanying LICENS
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <!-- The .NET Android compression task caches one ABI per MSBuild process, and node reuse shares a process between the ABIs. -->
-    <AndroidEnableAssemblyCompression>false</AndroidEnableAssemblyCompression>
     <AndroidStripNativeLibraries>true</AndroidStripNativeLibraries>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <!-- Xamarin.Android resolves AndroidManifest relative to the project even when given an absolute path. -->
